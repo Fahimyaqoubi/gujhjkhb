@@ -8,6 +8,13 @@
 #ifdef Q_OS_WIN
 #include <windows.h>
 #endif
+#ifdef max
+#undef max
+#endif
+
+#ifdef min
+#undef min
+#endif
 
 namespace {
 QString ps(const QString& script) {
