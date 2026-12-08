@@ -15,7 +15,6 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTORCC ON)
 
-# Find Qt
 find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS
     Core
     Gui
@@ -30,7 +29,6 @@ find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS
     Concurrent
 )
 
-# Collect source files
 file(GLOB_RECURSE PROJECT_SOURCES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cc"
@@ -42,27 +40,27 @@ file(GLOB_RECURSE PROJECT_SOURCES CONFIGURE_DEPENDS
 )
 
 if(NOT PROJECT_SOURCES)
-    message(FATAL_ERROR "No source files found in src/")
+    message(FATAL_ERROR "No source files found")
 endif()
 
-# Create application
-add_executable(gujhjkhb
-    ${PROJECT_SOURCES}
-)
+if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/main.cpp")
+    message(FATAL_ERROR "src/main.cpp not found")
+endif()
 
-# Include directories
+add_executable(gujhjkhb ${PROJECT_SOURCES})
+
 target_include_directories(gujhjkhb PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/src"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/core"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/ui"
 )
 
-# Define application version
 target_compile_definitions(gujhjkhb PRIVATE
     NOVEXA_VERSION="${PROJECT_VERSION}"
+    NOMINMAX
+    WIN32_LEAN_AND_MEAN
 )
 
-# Link Qt libraries
 target_link_libraries(gujhjkhb PRIVATE
     Qt${QT_VERSION_MAJOR}::Core
     Qt${QT_VERSION_MAJOR}::Gui
@@ -70,8 +68,9 @@ target_link_libraries(gujhjkhb PRIVATE
     Qt${QT_VERSION_MAJOR}::Concurrent
 )
 
-# Windows configuration
 if(WIN32)
+    target_link_libraries(gujhjkhb PRIVATE dwmapi)
+
     set_target_properties(gujhjkhb PROPERTIES
         WIN32_EXECUTABLE TRUE
     )
